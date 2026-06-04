@@ -1,6 +1,13 @@
 MIT License
 
 Copyright (c) 2024 Boris Djordjevic and 199 Longevity team
+Copyright (c) 2026 Jan Tešnar (Tisik79) — v6.0.0 modifications
+
+This project is a fork of 199-mcp/mcp-kling. The original copyright notice
+above is retained as required by the MIT License. Modifications in v6.0.0
+(multi-image to video, extended image2video/image tools, free-form model
+names, fixed status endpoints, configurable storage, auto-download) are the
+work of the fork author and are released under the same MIT License.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -1,5 +1,7 @@
 # 🎬 MCP Kling - The ONLY COMPLETE Kling AI MCP Server!
 
+> **⑂ Fork notice** — This is a fork of [199-mcp/mcp-kling](https://github.com/199-mcp/mcp-kling) (v5.2.0, MIT, © 2024 Boris Djordjevic and the 199 Longevity team). It adds v6.0.0 extensions: multi-image (Elements) video, end-frame + native audio for image2video, multi-reference image editing, free-form model names, fixed status endpoints, configurable storage, and auto-download. See [`docs/CHANGELOG-v6.md`](docs/CHANGELOG-v6.md). Released under the same MIT License.
+
 [![npm version](https://img.shields.io/npm/v/mcp-kling.svg)](https://www.npmjs.com/package/mcp-kling)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

@@ -1,6 +1,6 @@
 {
   "name": "mcp-kling",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "description": "🎬 The FIRST MCP server for Kling AI video generation! Generate, extend, lip-sync AI videos, virtual try-on, and manage your account directly from Claude.",
   "main": "dist/index.js",
   "type": "module",
@@ -32,14 +32,21 @@
     "anthropic"
   ],
   "author": "Boris Djordjevic and 199 Longevity team",
+  "contributors": [
+    "Jan Tešnar (Tisik79) — v6.0.0 fork modifications"
+  ],
   "license": "MIT",
+  "fork": {
+    "upstream": "https://github.com/199-mcp/mcp-kling",
+    "note": "Fork of 199-mcp/mcp-kling v5.2.0 with v6.0.0 extensions. See docs/CHANGELOG-v6.md."
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/199-biotechnologies/mcp-kling"
+    "url": "https://github.com/Tisik79/mcp-kling"
   },
-  "homepage": "https://github.com/199-biotechnologies/mcp-kling#readme",
+  "homepage": "https://github.com/Tisik79/mcp-kling#readme",
   "bugs": {
-    "url": "https://github.com/199-biotechnologies/mcp-kling/issues"
+    "url": "https://github.com/Tisik79/mcp-kling/issues"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.3",

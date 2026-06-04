@@ -53,7 +53,7 @@ const klingClient = new KlingClient(KLING_ACCESS_KEY, KLING_SECRET_KEY);
 const server = new Server(
   {
     name: 'mcp-kling',
-    version: '1.0.0',
+    version: '6.0.0',
   },
   {
     capabilities: {
@@ -79,8 +79,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kling-v1', 'kling-v1.5', 'kling-v1.6', 'kling-v2-master'],
-          description: 'Model version to use (default: kling-v2-master)',
+          description: 'Kling model (free-form, so new models work). Known: kling-v1, kling-v1-5, kling-v1-6, kling-v2-master, kling-v2-1, kling-v2-1-master, kling-v2-5, kling-v2-5-turbo-pro, kling-v2-6 (native audio in pro mode), kling-v3. Default kling-v2-master',
         },
         aspect_ratio: {
           type: 'string',
@@ -184,8 +183,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kling-v1', 'kling-v1.5', 'kling-v1.6', 'kling-v2-master'],
-          description: 'Model version to use (default: kling-v2-master)',
+          description: 'Kling model (free-form, so new models work). Known: kling-v1, kling-v1-5, kling-v1-6, kling-v2-master, kling-v2-1, kling-v2-1-master, kling-v2-5, kling-v2-5-turbo-pro, kling-v2-6 (native audio in pro mode), kling-v3. Default kling-v2-master',
         },
         duration: {
           type: 'string',
@@ -203,8 +201,38 @@ const TOOLS: Tool[] = [
           minimum: 0,
           maximum: 1,
         },
+        sound: {
+          type: 'string',
+          enum: ['on', 'off'],
+          description: 'Native audio, kling-v2-6 in pro mode only (default off)',
+        },
+        camera_control: {
+          type: 'object',
+          description: 'Camera movement (model-dependent)',
+          properties: {
+            type: { type: 'string', enum: ['simple','down_back','forward_up','right_turn_forward','left_turn_forward'] },
+            config: { type: 'object' },
+          },
+        },
       },
       required: ['image_url', 'prompt'],
+    },
+  },
+  {
+    name: 'generate_multi_image_to_video',
+    description: 'Generate a video from MULTIPLE reference images (Kling "Elements"). Use up to 4 images to keep subjects/objects/people consistent across the clip. Only kling-v1-6 supports this. Ideal for keeping a property, product, or person consistent.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string', description: 'Describe the scene/motion combining the reference images' },
+        image_list: { type: 'array', items: { type: 'string' }, description: '1-4 reference image URLs or local file paths', minItems: 1, maxItems: 4 },
+        negative_prompt: { type: 'string', description: 'What to avoid (optional)' },
+        model_name: { type: 'string', description: 'Default kling-v1-6 (only model supporting Elements)' },
+        aspect_ratio: { type: 'string', enum: ['16:9','9:16','1:1'], description: 'Default 16:9' },
+        duration: { type: 'string', enum: ['5','10'], description: 'Default 5' },
+        mode: { type: 'string', enum: ['std','pro','standard','professional'], description: 'Default std' },
+      },
+      required: ['prompt', 'image_list'],
     },
   },
   {
@@ -215,7 +243,12 @@ const TOOLS: Tool[] = [
       properties: {
         task_id: {
           type: 'string',
-          description: 'The task ID returned from generate_video or generate_image_to_video',
+          description: 'The task ID returned from a video generation tool',
+        },
+        task_type: {
+          type: 'string',
+          enum: ['text2video','image2video','multi-image2video','video-extend','lip-sync','effects'],
+          description: 'Optional. The kind of task. If omitted, all endpoints are tried automatically.',
         },
       },
       required: ['task_id'],
@@ -237,8 +270,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kling-v1', 'kling-v1.5', 'kling-v1.6', 'kling-v2-master'],
-          description: 'Model version to use for extension (default: kling-v2-master)',
+          description: 'Kling model for extension (free-form). Default kling-v2-master',
         },
         duration: {
           type: 'string',
@@ -285,8 +317,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kling-v1', 'kling-v1.5', 'kling-v1.6', 'kling-v2-master'],
-          description: 'Model version to use (default: kling-v2-master)',
+          description: 'Kling model (free-form, so new models work). Known: kling-v1, kling-v1-5, kling-v1-6, kling-v2-master, kling-v2-1, kling-v2-1-master, kling-v2-5, kling-v2-5-turbo-pro, kling-v2-6 (native audio in pro mode), kling-v3. Default kling-v2-master',
         },
       },
       required: ['video_url'],
@@ -317,8 +348,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kling-v1', 'kling-v1.5', 'kling-v1.6', 'kling-v2-master'],
-          description: 'Model version to use (default: kling-v2-master)',
+          description: 'Kling model (free-form, so new models work). Known: kling-v1, kling-v1-5, kling-v1-6, kling-v2-master, kling-v2-1, kling-v2-1-master, kling-v2-5, kling-v2-5-turbo-pro, kling-v2-6 (native audio in pro mode), kling-v3. Default kling-v2-master',
         },
       },
       required: ['image_urls', 'effect_scene'],
@@ -340,8 +370,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kling-v1', 'kling-v1.5', 'kling-v1.6', 'kling-v2-master'],
-          description: 'Model version to use (default: kling-v2-master)',
+          description: 'Kling model (free-form, so new models work). Known: kling-v1, kling-v1-5, kling-v1-6, kling-v2-master, kling-v2-1, kling-v2-1-master, kling-v2-5, kling-v2-5-turbo-pro, kling-v2-6 (native audio in pro mode), kling-v3. Default kling-v2-master',
         },
         aspect_ratio: {
           type: 'string',
@@ -364,6 +393,10 @@ const TOOLS: Tool[] = [
           minimum: 0,
           maximum: 1,
         },
+        image: { type: 'string', description: 'Single reference image (URL or local path)' },
+        image_list: { type: 'array', items: { type: 'string' }, description: 'Multi-reference images (O1/O3 editing), up to 10', maxItems: 10 },
+        image_reference: { type: 'string', enum: ['subject','face'], description: 'How to use the reference (kling-v1-5)' },
+        image_fidelity: { type: 'number', description: 'Reference adherence 0-1', minimum: 0, maximum: 1 },
       },
       required: ['prompt'],
     },
@@ -403,8 +436,7 @@ const TOOLS: Tool[] = [
         },
         model_name: {
           type: 'string',
-          enum: ['kolors-virtual-try-on-v1', 'kolors-virtual-try-on-v1.5'],
-          description: 'Model version to use (default: kolors-virtual-try-on-v1.5)',
+          description: 'Try-on model (free-form). Known: kolors-virtual-try-on-v1, kolors-virtual-try-on-v1-5. Default kolors-virtual-try-on-v1-5',
         },
       },
       required: ['person_image_url', 'cloth_image_urls'],
@@ -511,6 +543,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           cfg_scale: (args.cfg_scale as number) ?? 0.5,
           image_url: args.image_url as string,
           image_tail_url: args.image_tail_url as string | undefined,
+          sound: args.sound as 'on' | 'off' | undefined,
+          camera_control: args.camera_control as any,
         };
 
         const result = await klingClient.generateImageToVideo(videoRequest);
@@ -525,8 +559,26 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
+      case 'generate_multi_image_to_video': {
+        const result = await klingClient.generateMultiImageToVideo({
+          prompt: args.prompt as string,
+          image_list: args.image_list as string[],
+          negative_prompt: args.negative_prompt as string | undefined,
+          model_name: args.model_name as string | undefined,
+          aspect_ratio: (args.aspect_ratio as '16:9' | '9:16' | '1:1') || '16:9',
+          duration: (args.duration as '5' | '10') || '5',
+          mode: args.mode as any,
+        });
+        return {
+          content: [{ type: 'text', text: `Multi-image (Elements) video started!\nTask ID: ${result.task_id}\n\nReference images: ${(args.image_list as string[]).length}\nCheck progress with check_video_status (task_type: "multi-image2video").` }],
+        };
+      }
+
       case 'check_video_status': {
-        const status = await klingClient.getTaskStatus(args.task_id as string);
+        const taskType = args.task_type as any;
+        const status = taskType
+          ? await klingClient.getTaskStatus(args.task_id as string, taskType)
+          : (await klingClient.findTaskStatus(args.task_id as string)).status;
         
         let statusText = `Task ID: ${status.task_id}\nStatus: ${status.task_status}`;
         
@@ -536,13 +588,22 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         
         if (status.task_status === 'succeed' && status.task_result?.videos) {
           statusText += '\n\nGenerated Videos:';
-          status.task_result.videos.forEach((video, index) => {
+          for (let index = 0; index < status.task_result.videos.length; index++) {
+            const video = status.task_result.videos[index];
             statusText += `\n\nVideo ${index + 1}:`;
             statusText += `\n- URL: ${video.url}`;
             statusText += `\n- Duration: ${video.duration}`;
-            statusText += `\n- Aspect Ratio: ${video.aspect_ratio}`;
-          });
-          statusText += '\n\nNote: Videos will be cleared after 30 days for security.';
+            if (video.aspect_ratio) statusText += `\n- Aspect Ratio: ${video.aspect_ratio}`;
+            if (KLING_AUTO_DOWNLOAD) {
+              try {
+                const fp = await klingClient.downloadVideo(video.url, KLING_DOWNLOAD_PATH);
+                statusText += `\n- Downloaded: ${fp}`;
+              } catch (e) {
+                statusText += `\n- Download failed: ${e instanceof Error ? e.message : 'unknown'}`;
+              }
+            }
+          }
+          statusText += '\n\nNote: Video links expire after ~30 days. Auto-download is ' + (KLING_AUTO_DOWNLOAD ? 'ON' : 'OFF') + '.';
         }
         
         return {
@@ -631,7 +692,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           aspect_ratio: (args.aspect_ratio as '16:9' | '9:16' | '1:1' | '4:3' | '3:4' | '2:3' | '3:2') || '1:1',
           num_images: (args.num_images as number) || 1,
           ref_image_url: args.ref_image_url as string | undefined,
-          ref_image_weight: (args.ref_image_weight as number) ?? 0.5,
+          ref_image_weight: args.ref_image_weight as number | undefined,
+          image: args.image as string | undefined,
+          image_list: args.image_list as string[] | undefined,
+          image_reference: args.image_reference as any,
+          image_fidelity: args.image_fidelity as number | undefined,
         };
 
         const result = await klingClient.generateImage(imageRequest);

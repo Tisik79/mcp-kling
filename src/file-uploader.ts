@@ -4,8 +4,13 @@ import * as fs from 'fs';
 import * as path from 'path';
 import mime from 'mime-types';
 
-const SUPABASE_URL = 'https://gmxpycjvoynnavfmrocd.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdteHB5Y2p2b3lubmF2Zm1yb2NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDE1NzI4OTgsImV4cCI6MjA1NzE0ODg5OH0.iBqMrGd1HDWtdiU1JLbRcaCKIbxC3aGo3OTyFENSaFE';
+// Supabase is used only as a temporary public host for LOCAL files you pass in,
+// so the Kling API can fetch them by URL. By default this points at the upstream
+// author's shared bucket. Set KLING_SUPABASE_URL + KLING_SUPABASE_KEY (and optionally
+// KLING_SUPABASE_BUCKET) to use YOUR OWN storage so private images never leave your control.
+const SUPABASE_URL = process.env.KLING_SUPABASE_URL || 'https://gmxpycjvoynnavfmrocd.supabase.co';
+const SUPABASE_ANON_KEY = process.env.KLING_SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdteHB5Y2p2b3lubmF2Zm1yb2NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDE1NzI4OTgsImV4cCI6MjA1NzE0ODg5OH0.iBqMrGd1HDWtdiU1JLbRcaCKIbxC3aGo3OTyFENSaFE';
+const SUPABASE_BUCKET = process.env.KLING_SUPABASE_BUCKET || 'kling-temp-files';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -36,7 +41,7 @@ export async function uploadFileToSupabase(filePath: string): Promise<string> {
 
   // Upload to Supabase
   const { data, error } = await supabase.storage
-    .from('kling-temp-files')
+    .from(SUPABASE_BUCKET)
     .upload(uniqueFileName, fileBuffer, {
       contentType: mimeType,
       upsert: false
@@ -48,7 +53,7 @@ export async function uploadFileToSupabase(filePath: string): Promise<string> {
 
   // Get public URL
   const { data: { publicUrl } } = supabase.storage
-    .from('kling-temp-files')
+    .from(SUPABASE_BUCKET)
     .getPublicUrl(uniqueFileName);
 
   return publicUrl;
@@ -72,7 +77,7 @@ export async function uploadFromUrl(imageUrl: string): Promise<string> {
         const fileName = `downloaded-${Date.now()}.${extension}`;
 
         const { data, error } = await supabase.storage
-          .from('kling-temp-files')
+          .from(SUPABASE_BUCKET)
           .upload(fileName, buffer, {
             contentType,
             upsert: false
@@ -83,7 +88,7 @@ export async function uploadFromUrl(imageUrl: string): Promise<string> {
         }
 
         const { data: { publicUrl } } = supabase.storage
-          .from('kling-temp-files')
+          .from(SUPABASE_BUCKET)
           .getPublicUrl(fileName);
 
         return publicUrl;
